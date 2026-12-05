@@ -4,6 +4,15 @@ API REST en **Spring Boot** para un almacén de **consolas y videojuegos** (Play
 
 > Proyecto de Campuslands · Spring Boot K4 · John Faver Calderón Barragán ([@Johncalderonb](https://github.com/Johncalderonb))
 
+## 🚀 API desplegada
+
+| | URL |
+|---|---|
+| API | <https://bodegaslogitrack-production.up.railway.app> |
+| Swagger | <https://bodegaslogitrack-production.up.railway.app/swagger-ui/index.html> |
+
+Desplegada en **Railway** con MySQL. Para probarla en Swagger: `POST /auth/login` con `admin@logitrack.com` / `Admin2026*`, copie el token y péguelo en **Authorize**.
+
 ![Dashboard](docs/img/dashboard.jpg)
 
 ---
@@ -81,6 +90,22 @@ Al arrancar:
 ### 3. Probar
 - Swagger: <http://localhost:8080/swagger-ui/index.html>
 - Postman: colecciones en [`docs/postman`](docs/postman)
+
+### Despliegue en Railway
+
+El servicio se crea desde este repositorio (Railway detecta Maven y Java automáticamente) en el mismo proyecto que la base MySQL, con estas variables:
+
+```properties
+DB_HOST=${{MySQL.MYSQLHOST}}
+DB_PORT=${{MySQL.MYSQLPORT}}
+DB_NAME=logitrack_db
+DB_USER=${{MySQL.MYSQLUSER}}
+DB_PASSWORD=${{MySQL.MYSQLPASSWORD}}
+JWT_SECRET=${{secret(64)}}
+CORS_ORIGINS=http://127.0.0.1:5500,http://localhost:5500,https://<dominio>.up.railway.app
+```
+
+`JWT_SECRET` la genera Railway: en producción nunca se usa la clave de desarrollo del repositorio. `CORS_ORIGINS` debe incluir el dominio público para que Swagger funcione en producción.
 
 ### Variables de entorno opcionales
 
@@ -261,7 +286,7 @@ En [`docs/postman`](docs/postman) hay 11 colecciones (126 peticiones) con el res
 
 `0. Auth (JWT)` · `1. Usuarios` · `2. Departamentos` · `3. Ciudades` · `4. Categorías` · `5. Bodegas` · `6. Productos` · `7. Movimientos` · `8. Inventario` · `9. Auditoría` · `10. Reportes`
 
-1. Importe los archivos en Postman (*Import*).
+1. Importe los archivos en Postman (*Import*). Por defecto apuntan a `http://localhost:8080`; para usar la API desplegada cambie la variable `baseUrl` de cada colección a `https://bodegaslogitrack-production.up.railway.app`.
 2. Ejecute **0. Auth → 1. Login ADMIN** y copie el `token`.
 3. Péguelo en **Authorization → Bearer Token** de cada colección.
 4. Ejecute cada colección en orden (Run collection). Lo que se crea se elimina o anula al final, así que se pueden repetir.
