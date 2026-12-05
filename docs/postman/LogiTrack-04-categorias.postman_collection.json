@@ -1,0 +1,252 @@
+{
+  "info": {
+    "name": "LogiTrack - 4. Categorias",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "CRUD de categorias (Consolas, Videojuegos, Controles, Accesorios). Ejecutar en orden 1 a 8. Antes de ejecutar: pega el token del paso 1 de 'LogiTrack - 0. Auth (JWT)' en Authorization > Bearer Token de esta coleccion."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "categoriaId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Listar categorias",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('4 o mas', () => pm.expect(pm.response.json().length).to.be.at.least(4));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/categorias",
+        "description": "Esperado: 200 con 4 categorias."
+      }
+    },
+    {
+      "name": "2. Buscar categoria por id (Consolas)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Consolas', () => pm.expect(pm.response.json().nombre).to.eql(\"Consolas\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/categorias/1",
+        "description": "Esperado: 200 Consolas."
+      }
+    },
+    {
+      "name": "3. Crear categoria (Coleccionables)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 esperado', () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set('categoriaId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/categorias",
+        "description": "Esperado: 201 con su id.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"nombre\": \"Coleccionables\",\n    \"descripcion\": \"Figuras y ediciones de coleccion\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "4. Actualizar categoria",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Descripcion actualizada', () => pm.expect(pm.response.json().descripcion).to.eql(\"Figuras, amiibo y ediciones especiales\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/categorias/{{categoriaId}}",
+        "description": "Esperado: 200 con la nueva descripcion.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"nombre\": \"Coleccionables\",\n    \"descripcion\": \"Figuras, amiibo y ediciones especiales\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "5. Error: nombre repetido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 esperado', () => pm.response.to.have.status(400));",
+              "pm.test('errorCode BUSINESS_RULE_VIOLATION', () => pm.expect(pm.response.json().errorCode).to.eql('BUSINESS_RULE_VIOLATION'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/categorias",
+        "description": "Esperado: 400 BUSINESS_RULE_VIOLATION.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"nombre\": \"consolas\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "6. Validacion: nombre muy corto (@Valid)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 esperado', () => pm.response.to.have.status(400));",
+              "pm.test('errorCode VALIDATION_FAILED', () => pm.expect(pm.response.json().errorCode).to.eql('VALIDATION_FAILED'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/categorias",
+        "description": "Esperado: 400 VALIDATION_FAILED.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"nombre\": \"ab\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "7. Error: eliminar categoria con productos",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 esperado', () => pm.response.to.have.status(400));",
+              "pm.test('errorCode BUSINESS_RULE_VIOLATION', () => pm.expect(pm.response.json().errorCode).to.eql('BUSINESS_RULE_VIOLATION'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/categorias/1",
+        "description": "Esperado: 400: la categoria tiene productos."
+      }
+    },
+    {
+      "name": "8. Eliminar categoria creada",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('204 esperado', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/categorias/{{categoriaId}}",
+        "description": "Esperado: 204 sin contenido."
+      }
+    }
+  ]
+}

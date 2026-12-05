@@ -1,0 +1,352 @@
+{
+  "info": {
+    "name": "LogiTrack - 5. Bodegas",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "CRUD de bodegas con filtro por sede (departamento o ciudad). Ejecutar en orden 1 a 12. Antes de ejecutar: pega el token del paso 1 de 'LogiTrack - 0. Auth (JWT)' en Authorization > Bearer Token de esta coleccion."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "bodegaId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Listar bodegas",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('5 o mas', () => pm.expect(pm.response.json().length).to.be.at.least(5));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/bodegas",
+        "description": "Esperado: 200 con 5 bodegas, su ciudad, departamento y encargado."
+      }
+    },
+    {
+      "name": "2. Bodegas de un departamento (Santander)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Todas de Santander', () => pm.expect(pm.response.json().every(x => x.ciudad.departamento.id === 1)).to.be.true);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/bodegas?departamentoId=1",
+        "description": "Esperado: 200: Central Bucaramanga y Floridablanca."
+      }
+    },
+    {
+      "name": "3. Bodegas de una ciudad (Bogota)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Todas de Bogota', () => pm.expect(pm.response.json().every(x => x.ciudad.id === 4)).to.be.true);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/bodegas?ciudadId=4",
+        "description": "Esperado: 200: Bodega Bogotá Norte."
+      }
+    },
+    {
+      "name": "4. Buscar bodega por id",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Encargado', () => pm.expect(pm.response.json().encargado).to.eql(\"Carlos Ramírez\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/bodegas/1",
+        "description": "Esperado: 200 Bodega Central Bucaramanga con su encargado Carlos."
+      }
+    },
+    {
+      "name": "5. Crear bodega",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 esperado', () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set('bodegaId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/bodegas",
+        "description": "Esperado: 201 con su id.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"nombre\": \"Bodega Pruebas Postman\",\n    \"direccion\": \"Calle 1 # 2-3\",\n    \"capacidad\": 800,\n    \"ciudadId\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "6. Actualizar bodega (capacidad y encargado)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Capacidad', () => pm.expect(pm.response.json().capacidad).to.eql(1000));",
+              "pm.test('Encargado', () => pm.expect(pm.response.json().encargadoId).to.eql(2));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/bodegas/{{bodegaId}}",
+        "description": "Esperado: 200 con capacidad 1000 y encargado Carlos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"nombre\": \"Bodega Pruebas Postman\",\n    \"direccion\": \"Calle 1 # 2-3\",\n    \"capacidad\": 1000,\n    \"ciudadId\": 1,\n    \"encargadoId\": 2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "7. Error: nombre repetido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 esperado', () => pm.response.to.have.status(400));",
+              "pm.test('errorCode BUSINESS_RULE_VIOLATION', () => pm.expect(pm.response.json().errorCode).to.eql('BUSINESS_RULE_VIOLATION'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/bodegas",
+        "description": "Esperado: 400 BUSINESS_RULE_VIOLATION.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"nombre\": \"bodega central bucaramanga\",\n    \"direccion\": \"Calle 1 # 2-3\",\n    \"capacidad\": 800,\n    \"ciudadId\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "8. Validacion: capacidad 0 (@Valid)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 esperado', () => pm.response.to.have.status(400));",
+              "pm.test('errorCode VALIDATION_FAILED', () => pm.expect(pm.response.json().errorCode).to.eql('VALIDATION_FAILED'));",
+              "pm.test('Mensaje de capacidad', () => pm.expect(pm.response.json().errors).to.have.property('capacidad'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/bodegas",
+        "description": "Esperado: 400 VALIDATION_FAILED en capacidad.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"nombre\": \"Otra\",\n    \"direccion\": \"Calle 1 # 2-3\",\n    \"capacidad\": 0,\n    \"ciudadId\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "9. Error: ciudad que no existe",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 esperado', () => pm.response.to.have.status(404));",
+              "pm.test('errorCode RESOURCE_NOT_FOUND', () => pm.expect(pm.response.json().errorCode).to.eql('RESOURCE_NOT_FOUND'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/bodegas",
+        "description": "Esperado: 404 RESOURCE_NOT_FOUND.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"nombre\": \"Otra\",\n    \"direccion\": \"Calle 1 # 2-3\",\n    \"capacidad\": 800,\n    \"ciudadId\": 99999\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "10. Error: eliminar bodega con inventario",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 esperado', () => pm.response.to.have.status(400));",
+              "pm.test('errorCode BUSINESS_RULE_VIOLATION', () => pm.expect(pm.response.json().errorCode).to.eql('BUSINESS_RULE_VIOLATION'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/bodegas/1",
+        "description": "Esperado: 400: la bodega tiene inventario."
+      }
+    },
+    {
+      "name": "11. Eliminar bodega creada",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('204 esperado', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/bodegas/{{bodegaId}}",
+        "description": "Esperado: 204 sin contenido."
+      }
+    },
+    {
+      "name": "12. Error: bodega que no existe",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 esperado', () => pm.response.to.have.status(404));",
+              "pm.test('errorCode RESOURCE_NOT_FOUND', () => pm.expect(pm.response.json().errorCode).to.eql('RESOURCE_NOT_FOUND'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/bodegas/99999",
+        "description": "Esperado: 404 RESOURCE_NOT_FOUND."
+      }
+    }
+  ]
+}

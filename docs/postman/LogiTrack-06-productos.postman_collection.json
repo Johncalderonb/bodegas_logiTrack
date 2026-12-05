@@ -1,0 +1,450 @@
+{
+  "info": {
+    "name": "LogiTrack - 6. Productos",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Catalogo de consolas, videojuegos y accesorios. El producto se crea una sola vez (SKU unico); el stock entra con movimientos. Ejecutar en orden 1 a 16. Antes de ejecutar: pega el token del paso 1 de 'LogiTrack - 0. Auth (JWT)' en Authorization > Bearer Token de esta coleccion."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "productoId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Listar productos",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('16 o mas', () => pm.expect(pm.response.json().length).to.be.at.least(16));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/productos",
+        "description": "Esperado: 200 con 16 productos y su stockTotal."
+      }
+    },
+    {
+      "name": "2. Filtrar por plataforma (NINTENDO)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Todos NINTENDO', () => pm.expect(pm.response.json().every(x => x.plataforma === 'NINTENDO')).to.be.true);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/productos?plataforma=NINTENDO",
+        "description": "Esperado: 200 solo productos Nintendo."
+      }
+    },
+    {
+      "name": "3. Filtrar por nombre (playstation)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('2 o mas', () => pm.expect(pm.response.json().length).to.be.at.least(2));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/productos?nombre=playstation",
+        "description": "Esperado: 200: PS5 Slim y PS5 Pro (no distingue mayusculas)."
+      }
+    },
+    {
+      "name": "4. Filtrar por categoria (Videojuegos)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Todos Videojuegos', () => pm.expect(pm.response.json().every(x => x.categoria.id === 2)).to.be.true);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/productos?categoriaId=2",
+        "description": "Esperado: 200 solo videojuegos."
+      }
+    },
+    {
+      "name": "5. Buscar por SKU",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('SKU', () => pm.expect(pm.response.json().sku).to.eql(\"PS5-SLIM-1TB\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/productos/sku/ps5-slim-1tb",
+        "description": "Esperado: 200 PlayStation 5 Slim (el SKU no distingue mayusculas)."
+      }
+    },
+    {
+      "name": "6. Buscar producto por id (stock total)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Tiene stockTotal', () => pm.expect(pm.response.json().stockTotal).to.be.a('number'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/productos/1",
+        "description": "Esperado: 200 con stockTotal = suma de todas las bodegas."
+      }
+    },
+    {
+      "name": "7. Crear producto (Control Xbox Elite)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 esperado', () => pm.response.to.have.status(201));",
+              "pm.test('Stock 0', () => pm.expect(pm.response.json().stockTotal).to.eql(0));",
+              "if (pm.response.code === 201) pm.collectionVariables.set('productoId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/productos",
+        "description": "Esperado: 201 con stockTotal 0.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"sku\": \"XBOX-ELITE-2\",\n    \"nombre\": \"Control Xbox Elite Serie 2\",\n    \"descripcion\": \"Control profesional con palancas ajustables\",\n    \"plataforma\": \"XBOX\",\n    \"precio\": 749000,\n    \"categoriaId\": 3\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "8. Actualizar producto (precio)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Precio actualizado', () => pm.expect(pm.response.json().precio).to.eql(699000));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/productos/{{productoId}}",
+        "description": "Esperado: 200 con precio 699000.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"sku\": \"XBOX-ELITE-2\",\n    \"nombre\": \"Control Xbox Elite Serie 2\",\n    \"descripcion\": \"Control profesional con palancas ajustables\",\n    \"plataforma\": \"XBOX\",\n    \"precio\": 699000,\n    \"categoriaId\": 3\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "9. Error: SKU repetido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 esperado', () => pm.response.to.have.status(400));",
+              "pm.test('errorCode BUSINESS_RULE_VIOLATION', () => pm.expect(pm.response.json().errorCode).to.eql('BUSINESS_RULE_VIOLATION'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/productos",
+        "description": "Esperado: 400: ya existe un producto con el SKU PS5-SLIM-1TB.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"sku\": \"ps5-slim-1tb\",\n    \"nombre\": \"Control Xbox Elite Serie 2\",\n    \"descripcion\": \"Control profesional con palancas ajustables\",\n    \"plataforma\": \"XBOX\",\n    \"precio\": 749000,\n    \"categoriaId\": 3\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "10. Error: plataforma que no existe",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 esperado', () => pm.response.to.have.status(400));",
+              "pm.test('errorCode BAD_REQUEST', () => pm.expect(pm.response.json().errorCode).to.eql('BAD_REQUEST'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/productos",
+        "description": "Esperado: 400 BAD_REQUEST (SEGA no es una plataforma valida).",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"sku\": \"SEGA-1\",\n    \"nombre\": \"Control Xbox Elite Serie 2\",\n    \"descripcion\": \"Control profesional con palancas ajustables\",\n    \"plataforma\": \"SEGA\",\n    \"precio\": 749000,\n    \"categoriaId\": 3\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "11. Validacion: datos invalidos (@Valid)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 esperado', () => pm.response.to.have.status(400));",
+              "pm.test('errorCode VALIDATION_FAILED', () => pm.expect(pm.response.json().errorCode).to.eql('VALIDATION_FAILED'));",
+              "pm.test('Mensajes de sku, nombre y precio', () => pm.expect(pm.response.json().errors).to.include.all.keys('sku','nombre','precio'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/productos",
+        "description": "Esperado: 400 VALIDATION_FAILED con un mensaje por campo.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"sku\": \"PS 5!\",\n    \"nombre\": \"\",\n    \"descripcion\": \"Control profesional con palancas ajustables\",\n    \"plataforma\": \"XBOX\",\n    \"precio\": -5,\n    \"categoriaId\": 3\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "12. Error: JSON mal escrito",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 esperado', () => pm.response.to.have.status(400));",
+              "pm.test('errorCode BAD_REQUEST', () => pm.expect(pm.response.json().errorCode).to.eql('BAD_REQUEST'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/productos",
+        "description": "Esperado: 400 BAD_REQUEST: El cuerpo de la solicitud no es valido.",
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"sku\": \"PS5\", ",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "13. Error: producto que no existe",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 esperado', () => pm.response.to.have.status(404));",
+              "pm.test('errorCode RESOURCE_NOT_FOUND', () => pm.expect(pm.response.json().errorCode).to.eql('RESOURCE_NOT_FOUND'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/productos/99999",
+        "description": "Esperado: 404 RESOURCE_NOT_FOUND."
+      }
+    },
+    {
+      "name": "14. Error: eliminar producto con inventario",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 esperado', () => pm.response.to.have.status(400));",
+              "pm.test('errorCode BUSINESS_RULE_VIOLATION', () => pm.expect(pm.response.json().errorCode).to.eql('BUSINESS_RULE_VIOLATION'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/productos/1",
+        "description": "Esperado: 400: el producto tiene inventario en bodegas."
+      }
+    },
+    {
+      "name": "15. Eliminar producto creado",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('204 esperado', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/productos/{{productoId}}",
+        "description": "Esperado: 204 sin contenido."
+      }
+    },
+    {
+      "name": "16. Error: ruta que no existe",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 esperado', () => pm.response.to.have.status(404));",
+              "pm.test('errorCode ERROR_NO_HANDLER_FOUND', () => pm.expect(pm.response.json().errorCode).to.eql('ERROR_NO_HANDLER_FOUND'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/productos-no-existe",
+        "description": "Esperado: 404 ERROR_NO_HANDLER_FOUND."
+      }
+    }
+  ]
+}

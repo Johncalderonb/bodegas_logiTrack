@@ -1,0 +1,254 @@
+{
+  "info": {
+    "name": "LogiTrack - 9. Auditoria",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Registro automatico (EntityListener) de cada INSERT, UPDATE y DELETE con valores antes/despues en JSON (Jackson). Solo ADMIN. Ejecuta antes las otras colecciones para tener registros. Antes de ejecutar: pega el token del paso 1 de 'LogiTrack - 0. Auth (JWT)' en Authorization > Bearer Token de esta coleccion."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Listar auditorias",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/auditorias",
+        "description": "Esperado: 200 de la mas reciente a la mas antigua."
+      }
+    },
+    {
+      "name": "2. Filtrar por tipo (UPDATE)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('UPDATE con antes y despues', () => pm.expect(pm.response.json().every(x => x.tipoOperacion === 'UPDATE' && x.valoresAnteriores && x.valoresNuevos)).to.be.true);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/auditorias?tipo=UPDATE",
+        "description": "Esperado: 200: cada UPDATE trae valoresAnteriores y valoresNuevos."
+      }
+    },
+    {
+      "name": "3. Filtrar por tipo (INSERT)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Sin antes', () => pm.expect(pm.response.json().every(x => x.valoresAnteriores === null)).to.be.true);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/auditorias?tipo=INSERT",
+        "description": "Esperado: 200: los INSERT no tienen valoresAnteriores."
+      }
+    },
+    {
+      "name": "4. Filtrar por tipo (DELETE)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Sin despues', () => pm.expect(pm.response.json().every(x => x.valoresNuevos === null)).to.be.true);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/auditorias?tipo=DELETE",
+        "description": "Esperado: 200: los DELETE no tienen valoresNuevos."
+      }
+    },
+    {
+      "name": "5. Filtrar por usuario",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Todas del admin', () => pm.expect(pm.response.json().every(x => x.usuario === 'admin@logitrack.com')).to.be.true);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/auditorias?usuario=admin@logitrack.com",
+        "description": "Esperado: 200 solo cambios hechos por el admin."
+      }
+    },
+    {
+      "name": "6. Filtrar por entidad (Producto)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Todas de Producto', () => pm.expect(pm.response.json().every(x => x.entidad === 'Producto')).to.be.true);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/auditorias?entidad=producto",
+        "description": "Esperado: 200 solo productos (no distingue mayusculas)."
+      }
+    },
+    {
+      "name": "7. Cambios de inventario",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Todas de BodegaProducto', () => pm.expect(pm.response.json().every(x => x.entidad === 'BodegaProducto')).to.be.true);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/auditorias?entidad=inventario",
+        "description": "Esperado: 200: cada cambio de cantidad en bodega_producto."
+      }
+    },
+    {
+      "name": "8. Filtro combinado (usuario + tipo + fechas)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/auditorias?usuario=admin@logitrack.com&tipo=UPDATE&desde=2026-12-01&hasta=2026-12-31",
+        "description": "Esperado: 200 con los filtros combinados."
+      }
+    },
+    {
+      "name": "9. Historial de un registro (Producto 7)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Todas del producto 7', () => pm.expect(pm.response.json().every(x => x.entidadId === 7)).to.be.true);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/auditorias/historial/Producto/7",
+        "description": "Esperado: 200 con todos los cambios del producto 7."
+      }
+    },
+    {
+      "name": "10. Error: tipo de operacion invalido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 esperado', () => pm.response.to.have.status(400));",
+              "pm.test('errorCode TYPE_MISMATCH', () => pm.expect(pm.response.json().errorCode).to.eql('TYPE_MISMATCH'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/auditorias?tipo=BORRAR",
+        "description": "Esperado: 400 TYPE_MISMATCH."
+      }
+    },
+    {
+      "name": "11. Error: auditoria que no existe",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 esperado', () => pm.response.to.have.status(404));",
+              "pm.test('errorCode RESOURCE_NOT_FOUND', () => pm.expect(pm.response.json().errorCode).to.eql('RESOURCE_NOT_FOUND'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/auditorias/99999",
+        "description": "Esperado: 404 RESOURCE_NOT_FOUND."
+      }
+    }
+  ]
+}

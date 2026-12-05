@@ -1,0 +1,622 @@
+{
+  "info": {
+    "name": "LogiTrack - 1. Usuarios (panel ADMIN)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Registro (publico) y panel del administrador: aceptar, declinar y despedir. Ejecutar en orden 1 a 17: cada ejecucion registra un correo nuevo (laura+fecha), asi se puede repetir. Antes de ejecutar: pega el token del paso 1 de 'LogiTrack - 0. Auth (JWT)' en Authorization > Bearer Token de esta coleccion."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "correoNuevo",
+      "value": ""
+    },
+    {
+      "key": "usuarioId",
+      "value": ""
+    },
+    {
+      "key": "correoDeclinar",
+      "value": ""
+    },
+    {
+      "key": "usuarioDeclinarId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Registrar solicitud (publico)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 esperado', () => pm.response.to.have.status(201));",
+              "pm.test('Queda PENDIENTE', () => pm.expect(pm.response.json().usuario.estado).to.eql(\"PENDIENTE\"));",
+              "if (pm.response.code === 201) pm.collectionVariables.set('usuarioId', pm.response.json().usuario.id);"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('correoNuevo', 'laura' + Date.now() + '@logitrack.com');"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/register",
+        "description": "Esperado: 201: Registro exitoso, la solicitud queda PENDIENTE.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"nombre\": \"Laura\",\n    \"apellido\": \"Gomez\",\n    \"direccion\": \"Calle 10 # 20-30, Bucaramanga\",\n    \"rol\": \"EMPLEADO\",\n    \"correo\": \"{{correoNuevo}}\",\n    \"contrasena\": \"Laura2026*\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "2. Registrar con correo repetido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 esperado', () => pm.response.to.have.status(400));",
+              "pm.test('errorCode BUSINESS_RULE_VIOLATION', () => pm.expect(pm.response.json().errorCode).to.eql('BUSINESS_RULE_VIOLATION'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/register",
+        "description": "Esperado: 400 BUSINESS_RULE_VIOLATION: ya existe un usuario con ese correo.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"nombre\": \"Laura\",\n    \"apellido\": \"Gomez\",\n    \"direccion\": \"Calle 10 # 20-30, Bucaramanga\",\n    \"rol\": \"EMPLEADO\",\n    \"correo\": \"{{correoNuevo}}\",\n    \"contrasena\": \"Laura2026*\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "3. Registrar con contrasena debil (@Valid)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 esperado', () => pm.response.to.have.status(400));",
+              "pm.test('errorCode VALIDATION_FAILED', () => pm.expect(pm.response.json().errorCode).to.eql('VALIDATION_FAILED'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/register",
+        "description": "Esperado: 400 VALIDATION_FAILED: la contrasena necesita letras y numeros.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"nombre\": \"Laura\",\n    \"apellido\": \"Gomez\",\n    \"direccion\": \"Calle 10 # 20-30, Bucaramanga\",\n    \"rol\": \"EMPLEADO\",\n    \"correo\": \"otra@logitrack.com\",\n    \"contrasena\": \"abcdefgh\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "4. Login de la solicitud (pendiente)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('403 esperado', () => pm.response.to.have.status(403));",
+              "pm.test('errorCode USER_PENDING', () => pm.expect(pm.response.json().errorCode).to.eql('USER_PENDING'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "description": "Esperado: 403 USER_PENDING: Su solicitud se encuentra en aprobacion.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"correo\": \"{{correoNuevo}}\",\n    \"contrasena\": \"Laura2026*\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "5. Listar solicitudes PENDIENTES",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Todos PENDIENTE', () => pm.expect(pm.response.json().every(x => x.estado === 'PENDIENTE')).to.be.true);",
+              "pm.test('Incluye la solicitud nueva', () => pm.expect(pm.response.json().map(u => u.correo)).to.include(pm.collectionVariables.get('correoNuevo')));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/usuarios?estado=PENDIENTE",
+        "description": "Esperado: 200 con Sofia y la solicitud nueva."
+      }
+    },
+    {
+      "name": "6. Aceptar EMPLEADO sin bodega",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 esperado', () => pm.response.to.have.status(400));",
+              "pm.test('errorCode BUSINESS_RULE_VIOLATION', () => pm.expect(pm.response.json().errorCode).to.eql('BUSINESS_RULE_VIOLATION'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/usuarios/{{usuarioId}}/estado",
+        "description": "Esperado: 400: para aceptar un EMPLEADO debe asignarle una bodega.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"accion\": \"ACEPTAR\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "7. ACEPTAR con bodega (Floridablanca)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('ACTIVO', () => pm.expect(pm.response.json().estado).to.eql(\"ACTIVO\"));",
+              "pm.test('Bodega asignada', () => pm.expect(pm.response.json().bodega).to.eql(\"Bodega Floridablanca\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/usuarios/{{usuarioId}}/estado",
+        "description": "Esperado: 200: estado ACTIVO y bodega Floridablanca.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"accion\": \"ACEPTAR\",\n    \"bodegaId\": 2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "8. Login del usuario aceptado",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Login exitoso', () => pm.expect(pm.response.json().mensaje).to.eql(\"Login exitoso\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "description": "Esperado: 200 Login exitoso.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"correo\": \"{{correoNuevo}}\",\n    \"contrasena\": \"Laura2026*\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "9. Cambiar bodega (Cali)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Bodega Cali', () => pm.expect(pm.response.json().bodega).to.eql(\"Bodega Cali\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/usuarios/{{usuarioId}}/bodega",
+        "description": "Esperado: 200: bodega Bodega Cali.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"bodegaId\": 5\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "10. DESPEDIR",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('INACTIVO', () => pm.expect(pm.response.json().estado).to.eql(\"INACTIVO\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/usuarios/{{usuarioId}}/estado",
+        "description": "Esperado: 200: estado INACTIVO. Su token deja de servir.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"accion\": \"DESPEDIR\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "11. Login del usuario despedido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('403 esperado', () => pm.response.to.have.status(403));",
+              "pm.test('errorCode USER_INACTIVE', () => pm.expect(pm.response.json().errorCode).to.eql('USER_INACTIVE'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "description": "Esperado: 403 USER_INACTIVE: Ya no tiene acceso, usuario desvinculado.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"correo\": \"{{correoNuevo}}\",\n    \"contrasena\": \"Laura2026*\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "12. Registrar otra solicitud (para declinar)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 esperado', () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set('usuarioDeclinarId', pm.response.json().usuario.id);"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('correoDeclinar', 'pedro' + Date.now() + '@logitrack.com');"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/register",
+        "description": "Esperado: 201 PENDIENTE.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"nombre\": \"Pedro\",\n    \"apellido\": \"Suarez\",\n    \"direccion\": \"Calle 10 # 20-30, Bucaramanga\",\n    \"rol\": \"EMPLEADO\",\n    \"correo\": \"{{correoDeclinar}}\",\n    \"contrasena\": \"Laura2026*\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "13. DECLINAR solicitud",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Mensaje', () => pm.expect(pm.response.json().mensaje).to.include('declinada'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/usuarios/{{usuarioDeclinarId}}/estado",
+        "description": "Esperado: 200: Solicitud declinada y eliminada.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"accion\": \"DECLINAR\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "14. Listar todos los usuarios",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Sin contrasena', () => pm.expect(pm.response.json()[0]).to.not.have.property('contrasena'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/usuarios",
+        "description": "Esperado: 200 con todos los usuarios (sin contrasenas)."
+      }
+    },
+    {
+      "name": "15. Mi perfil",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Usuario del token', () => pm.expect(pm.response.json().correo).to.eql(\"admin@logitrack.com\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/usuarios/perfil",
+        "description": "Esperado: 200 con el usuario del token."
+      }
+    },
+    {
+      "name": "16. Error: despedirse a si mismo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 esperado', () => pm.response.to.have.status(400));",
+              "pm.test('errorCode BUSINESS_RULE_VIOLATION', () => pm.expect(pm.response.json().errorCode).to.eql('BUSINESS_RULE_VIOLATION'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/usuarios/1/estado",
+        "description": "Esperado: 400: no puede cambiar el estado de su propio usuario.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"accion\": \"DESPEDIR\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "17. Error: usuario que no existe",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 esperado', () => pm.response.to.have.status(404));",
+              "pm.test('errorCode RESOURCE_NOT_FOUND', () => pm.expect(pm.response.json().errorCode).to.eql('RESOURCE_NOT_FOUND'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/usuarios/99999",
+        "description": "Esperado: 404 RESOURCE_NOT_FOUND."
+      }
+    }
+  ]
+}

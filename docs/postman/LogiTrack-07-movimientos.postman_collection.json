@@ -1,0 +1,555 @@
+{
+  "info": {
+    "name": "LogiTrack - 7. Movimientos",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "ENTRADA suma, SALIDA resta (valida stock) y TRANSFERENCIA resta en origen y suma en destino, todo en una transaccion. El usuario se toma del token. Ejecutar en orden 1 a 18: los ultimos pasos anulan lo creado y el inventario vuelve a como estaba. Antes de ejecutar: pega el token del paso 1 de 'LogiTrack - 0. Auth (JWT)' en Authorization > Bearer Token de esta coleccion."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "entradaId",
+      "value": ""
+    },
+    {
+      "key": "salidaId",
+      "value": ""
+    },
+    {
+      "key": "transferenciaId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Listar movimientos",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('26 o mas', () => pm.expect(pm.response.json().length).to.be.at.least(26));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/movimientos",
+        "description": "Esperado: 200 con el historial (mas reciente primero)."
+      }
+    },
+    {
+      "name": "2. Movimientos entre fechas (noviembre)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Todos de noviembre', () => pm.expect(pm.response.json().every(x => x.fecha.startsWith('2026-11'))).to.be.true);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/movimientos?desde=2026-11-01&hasta=2026-11-30",
+        "description": "Esperado: 200 solo movimientos de noviembre."
+      }
+    },
+    {
+      "name": "3. Filtrar por tipo (TRANSFERENCIA)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Todas TRANSFERENCIA', () => pm.expect(pm.response.json().every(x => x.tipo === 'TRANSFERENCIA')).to.be.true);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/movimientos?tipo=TRANSFERENCIA",
+        "description": "Esperado: 200 solo transferencias."
+      }
+    },
+    {
+      "name": "4. Movimientos de una bodega (Cali)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Participa Cali', () => pm.expect(pm.response.json().every(x => x.bodegaOrigenId === 5 || x.bodegaDestinoId === 5)).to.be.true);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/movimientos?bodegaId=5",
+        "description": "Esperado: 200: Cali como origen o destino."
+      }
+    },
+    {
+      "name": "5. Buscar movimiento por id",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Tipo ENTRADA', () => pm.expect(pm.response.json().tipo).to.eql(\"ENTRADA\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/movimientos/1",
+        "description": "Esperado: 200 con sus productos y totalUnidades."
+      }
+    },
+    {
+      "name": "6. ENTRADA a Bodega Cali (10 Xbox Series S)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 esperado', () => pm.response.to.have.status(201));",
+              "pm.test('10 unidades', () => pm.expect(pm.response.json().totalUnidades).to.eql(10));",
+              "pm.test('Usuario del token', () => pm.expect(pm.response.json().usuarioCorreo).to.eql(\"admin@logitrack.com\"));",
+              "if (pm.response.code === 201) pm.collectionVariables.set('entradaId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/movimientos",
+        "description": "Esperado: 201: suma 10 unidades en Cali (crea la fila si no existia).",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"tipo\": \"ENTRADA\",\n    \"bodegaDestinoId\": 5,\n    \"observacion\": \"Compra proveedor Microsoft\",\n    \"detalles\": [\n        {\n            \"productoId\": 6,\n            \"cantidad\": 10\n        }\n    ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "7. SALIDA de Bodega Cali (4 unidades)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 esperado', () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set('salidaId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/movimientos",
+        "description": "Esperado: 201: resta 4 unidades.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"tipo\": \"SALIDA\",\n    \"bodegaOrigenId\": 5,\n    \"observacion\": \"Venta tienda Chipichape\",\n    \"detalles\": [\n        {\n            \"productoId\": 6,\n            \"cantidad\": 4\n        }\n    ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "8. TRANSFERENCIA Cali -> Floridablanca (3)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 esperado', () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set('transferenciaId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/movimientos",
+        "description": "Esperado: 201: resta 3 en Cali y suma 3 en Floridablanca.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"tipo\": \"TRANSFERENCIA\",\n    \"bodegaOrigenId\": 5,\n    \"bodegaDestinoId\": 2,\n    \"observacion\": \"Reabastecer Floridablanca\",\n    \"detalles\": [\n        {\n            \"productoId\": 6,\n            \"cantidad\": 3\n        }\n    ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "9. Error: stock insuficiente",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 esperado', () => pm.response.to.have.status(400));",
+              "pm.test('errorCode BUSINESS_RULE_VIOLATION', () => pm.expect(pm.response.json().errorCode).to.eql('BUSINESS_RULE_VIOLATION'));",
+              "pm.test('Mensaje: Stock insuficiente', () => pm.expect(pm.response.json().message).to.include('Stock insuficiente'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/movimientos",
+        "description": "Esperado: 400: Stock insuficiente ... disponible 3, solicitado 999. No se guarda nada.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"tipo\": \"SALIDA\",\n    \"bodegaOrigenId\": 5,\n    \"detalles\": [\n        {\n            \"productoId\": 6,\n            \"cantidad\": 999\n        }\n    ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "10. Error: ENTRADA sin bodega destino",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 esperado', () => pm.response.to.have.status(400));",
+              "pm.test('Mensaje: bodegaDestinoId', () => pm.expect(pm.response.json().message).to.include('bodegaDestinoId'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/movimientos",
+        "description": "Esperado: 400: Una ENTRADA requiere bodegaDestinoId.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"tipo\": \"ENTRADA\",\n    \"bodegaOrigenId\": 5,\n    \"detalles\": [\n        {\n            \"productoId\": 6,\n            \"cantidad\": 10\n        }\n    ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "11. Error: TRANSFERENCIA a la misma bodega",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 esperado', () => pm.response.to.have.status(400));",
+              "pm.test('errorCode BUSINESS_RULE_VIOLATION', () => pm.expect(pm.response.json().errorCode).to.eql('BUSINESS_RULE_VIOLATION'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/movimientos",
+        "description": "Esperado: 400: origen y destino deben ser diferentes.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"tipo\": \"TRANSFERENCIA\",\n    \"bodegaOrigenId\": 5,\n    \"bodegaDestinoId\": 5,\n    \"detalles\": [\n        {\n            \"productoId\": 6,\n            \"cantidad\": 10\n        }\n    ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "12. Error: producto repetido en el movimiento",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 esperado', () => pm.response.to.have.status(400));",
+              "pm.test('errorCode BUSINESS_RULE_VIOLATION', () => pm.expect(pm.response.json().errorCode).to.eql('BUSINESS_RULE_VIOLATION'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/movimientos",
+        "description": "Esperado: 400: el producto esta repetido.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"tipo\": \"ENTRADA\",\n    \"bodegaDestinoId\": 5,\n    \"detalles\": [\n        {\n            \"productoId\": 6,\n            \"cantidad\": 1\n        },\n        {\n            \"productoId\": 6,\n            \"cantidad\": 2\n        }\n    ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "13. Error: supera la capacidad de la bodega",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 esperado', () => pm.response.to.have.status(400));",
+              "pm.test('Mensaje: capacidad', () => pm.expect(pm.response.json().message).to.include('capacidad'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/movimientos",
+        "description": "Esperado: 400: Bodega Cali no tiene capacidad (1200 unidades).",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"tipo\": \"ENTRADA\",\n    \"bodegaDestinoId\": 5,\n    \"detalles\": [\n        {\n            \"productoId\": 6,\n            \"cantidad\": 5000\n        }\n    ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "14. Validacion: sin productos (@Valid)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 esperado', () => pm.response.to.have.status(400));",
+              "pm.test('errorCode VALIDATION_FAILED', () => pm.expect(pm.response.json().errorCode).to.eql('VALIDATION_FAILED'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/movimientos",
+        "description": "Esperado: 400 VALIDATION_FAILED.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"tipo\": \"ENTRADA\",\n    \"bodegaDestinoId\": 5,\n    \"detalles\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "15. Corregir observacion",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Observacion', () => pm.expect(pm.response.json().observacion).to.eql(\"Factura de venta #4581\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/movimientos/{{salidaId}}/observacion",
+        "description": "Esperado: 200 con la nueva observacion.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"observacion\": \"Factura de venta #4581\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "16. Anular TRANSFERENCIA (ADMIN)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('204 esperado', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/movimientos/{{transferenciaId}}",
+        "description": "Esperado: 204: devuelve las 3 unidades a Cali."
+      }
+    },
+    {
+      "name": "17. Anular SALIDA (ADMIN)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('204 esperado', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/movimientos/{{salidaId}}",
+        "description": "Esperado: 204: devuelve las 4 unidades a Cali."
+      }
+    },
+    {
+      "name": "18. Anular ENTRADA (ADMIN)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('204 esperado', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/movimientos/{{entradaId}}",
+        "description": "Esperado: 204: el inventario queda como al inicio."
+      }
+    }
+  ]
+}

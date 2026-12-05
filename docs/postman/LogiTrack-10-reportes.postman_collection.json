@@ -1,0 +1,193 @@
+{
+  "info": {
+    "name": "LogiTrack - 10. Reportes (dashboard)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Reportes del dashboard del administrador: indicadores, stock por bodega, productos mas movidos, movimientos por mes y unidades por plataforma. Solo ADMIN. Antes de ejecutar: pega el token del paso 1 de 'LogiTrack - 0. Auth (JWT)' en Authorization > Bearer Token de esta coleccion."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Resumen del dashboard (mes actual)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Trae todos los bloques', () => pm.expect(pm.response.json()).to.include.all.keys('totalUnidades','valorInventario','productosStockBajo','stockPorBodega','productosMasMovidos','movimientosPorMes','unidadesPorPlataforma'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/reportes/resumen",
+        "description": "Esperado: 200 con indicadores y datos para los graficos."
+      }
+    },
+    {
+      "name": "2. Resumen filtrado por mes (noviembre)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Desde', () => pm.expect(pm.response.json().desde).to.eql(\"2026-11-01\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/reportes/resumen?desde=2026-11-01&hasta=2026-11-30",
+        "description": "Esperado: 200 con los movimientos de noviembre (filtro por mes del dashboard)."
+      }
+    },
+    {
+      "name": "3. Stock por bodega",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Ocupacion y valor', () => pm.expect(pm.response.json().every(x => x.ocupacion >= 0 && x.valorInventario >= 0)).to.be.true);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/reportes/stock-bodegas",
+        "description": "Esperado: 200: unidades, valor en pesos y % de ocupacion de cada bodega."
+      }
+    },
+    {
+      "name": "4. Top 5 productos mas movidos",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('5 productos', () => pm.expect(pm.response.json().length).to.eql(5));",
+              "pm.test('Ordenado', () => { const r = pm.response.json(); pm.expect(r[0].cantidadMovida).to.be.at.least(r[r.length-1].cantidadMovida); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/reportes/productos-mas-movidos?top=5",
+        "description": "Esperado: 200 con 5 productos ordenados de mayor a menor."
+      }
+    },
+    {
+      "name": "5. Top 3 mas movidos en noviembre",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('3 productos', () => pm.expect(pm.response.json().length).to.eql(3));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/reportes/productos-mas-movidos?top=3&desde=2026-11-01&hasta=2026-11-30",
+        "description": "Esperado: 200 con 3 productos."
+      }
+    },
+    {
+      "name": "6. Movimientos por mes y tipo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/reportes/movimientos-por-mes",
+        "description": "Esperado: 200: cantidad de ENTRADA, SALIDA y TRANSFERENCIA por mes (ultimos 12 meses)."
+      }
+    },
+    {
+      "name": "7. Error: top fuera de rango",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 esperado', () => pm.response.to.have.status(400));",
+              "pm.test('errorCode BUSINESS_RULE_VIOLATION', () => pm.expect(pm.response.json().errorCode).to.eql('BUSINESS_RULE_VIOLATION'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/reportes/productos-mas-movidos?top=0",
+        "description": "Esperado: 400: el top debe estar entre 1 y 50."
+      }
+    },
+    {
+      "name": "8. Error: rango de fechas invertido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 esperado', () => pm.response.to.have.status(400));",
+              "pm.test('errorCode BUSINESS_RULE_VIOLATION', () => pm.expect(pm.response.json().errorCode).to.eql('BUSINESS_RULE_VIOLATION'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/reportes/resumen?desde=2026-12-31&hasta=2026-12-01",
+        "description": "Esperado: 400: 'desde' no puede ser posterior a 'hasta'."
+      }
+    }
+  ]
+}

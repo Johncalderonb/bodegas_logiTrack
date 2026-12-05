@@ -1,0 +1,295 @@
+{
+  "info": {
+    "name": "LogiTrack - 2. Departamentos",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "CRUD de departamentos (sedes). Ejecutar en orden 1 a 10. Antes de ejecutar: pega el token del paso 1 de 'LogiTrack - 0. Auth (JWT)' en Authorization > Bearer Token de esta coleccion."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "departamentoId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Listar departamentos",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('4 o mas', () => pm.expect(pm.response.json().length).to.be.at.least(4));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/departamentos",
+        "description": "Esperado: 200 con Santander, Antioquia, Cundinamarca y Valle del Cauca."
+      }
+    },
+    {
+      "name": "2. Buscar departamento por id (Santander)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Santander', () => pm.expect(pm.response.json().nombre).to.eql(\"Santander\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/departamentos/1",
+        "description": "Esperado: 200 Santander."
+      }
+    },
+    {
+      "name": "3. Crear departamento (Boyaca)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 esperado', () => pm.response.to.have.status(201));",
+              "pm.test('Nombre', () => pm.expect(pm.response.json().nombre).to.eql(\"Boyaca\"));",
+              "if (pm.response.code === 201) pm.collectionVariables.set('departamentoId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/departamentos",
+        "description": "Esperado: 201 con su id.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"nombre\": \"Boyaca\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "4. Actualizar departamento",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Nombre actualizado', () => pm.expect(pm.response.json().nombre).to.eql(\"Boyacá\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/departamentos/{{departamentoId}}",
+        "description": "Esperado: 200 Boyacá.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"nombre\": \"Boyacá\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "5. Error: nombre repetido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 esperado', () => pm.response.to.have.status(400));",
+              "pm.test('errorCode BUSINESS_RULE_VIOLATION', () => pm.expect(pm.response.json().errorCode).to.eql('BUSINESS_RULE_VIOLATION'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/departamentos",
+        "description": "Esperado: 400 BUSINESS_RULE_VIOLATION: ya existe (no distingue mayusculas).",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"nombre\": \"santander\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "6. Validacion: nombre vacio (@Valid)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 esperado', () => pm.response.to.have.status(400));",
+              "pm.test('errorCode VALIDATION_FAILED', () => pm.expect(pm.response.json().errorCode).to.eql('VALIDATION_FAILED'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/departamentos",
+        "description": "Esperado: 400 VALIDATION_FAILED con el mensaje de nombre.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"nombre\": \"\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "7. Error: departamento que no existe",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 esperado', () => pm.response.to.have.status(404));",
+              "pm.test('errorCode RESOURCE_NOT_FOUND', () => pm.expect(pm.response.json().errorCode).to.eql('RESOURCE_NOT_FOUND'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/departamentos/99999",
+        "description": "Esperado: 404 RESOURCE_NOT_FOUND."
+      }
+    },
+    {
+      "name": "8. Error: id con letras",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 esperado', () => pm.response.to.have.status(400));",
+              "pm.test('errorCode TYPE_MISMATCH', () => pm.expect(pm.response.json().errorCode).to.eql('TYPE_MISMATCH'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/departamentos/abc",
+        "description": "Esperado: 400 TYPE_MISMATCH."
+      }
+    },
+    {
+      "name": "9. Error: eliminar departamento con ciudades",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 esperado', () => pm.response.to.have.status(400));",
+              "pm.test('errorCode BUSINESS_RULE_VIOLATION', () => pm.expect(pm.response.json().errorCode).to.eql('BUSINESS_RULE_VIOLATION'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/departamentos/1",
+        "description": "Esperado: 400: el departamento tiene ciudades registradas."
+      }
+    },
+    {
+      "name": "10. Eliminar departamento creado",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('204 esperado', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/departamentos/{{departamentoId}}",
+        "description": "Esperado: 204 sin contenido."
+      }
+    }
+  ]
+}

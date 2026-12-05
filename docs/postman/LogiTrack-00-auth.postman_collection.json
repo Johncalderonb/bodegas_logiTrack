@@ -1,0 +1,335 @@
+{
+  "info": {
+    "name": "LogiTrack - 0. Auth (JWT)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Login con JWT (POST /auth/login). Ejecuta el paso 1 y copia el token de la respuesta: pegalo en Authorization > Bearer Token de cada coleccion LogiTrack (dura 8 horas). No se guarda en Globals.\n\nUsuarios de data.sql: admin@logitrack.com / Admin2026*. Empleados: Empleado2026*"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Login ADMIN (obtener token)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Mensaje Login exitoso', () => pm.expect(pm.response.json().mensaje).to.eql(\"Login exitoso\"));",
+              "pm.test('Devuelve un JWT', () => pm.expect(pm.response.json().token.split('.').length).to.eql(3));",
+              "pm.test('Rol ADMIN', () => pm.expect(pm.response.json().rol).to.eql(\"ADMIN\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "description": "Esperado: 200 Login exitoso. Copia el token y pegalo en Authorization > Bearer Token de la coleccion donde lo vayas a usar.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"correo\": \"admin@logitrack.com\",\n    \"contrasena\": \"Admin2026*\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "2. Login EMPLEADO activo (Carlos)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Rol EMPLEADO', () => pm.expect(pm.response.json().rol).to.eql(\"EMPLEADO\"));",
+              "pm.test('Bodega asignada', () => pm.expect(pm.response.json().bodega).to.eql(\"Bodega Central Bucaramanga\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "description": "Esperado: 200 Login exitoso con rol EMPLEADO y su bodega.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"correo\": \"carlos.ramirez@logitrack.com\",\n    \"contrasena\": \"Empleado2026*\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "3. Login PENDIENTE (Sofia)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('403 esperado', () => pm.response.to.have.status(403));",
+              "pm.test('errorCode USER_PENDING', () => pm.expect(pm.response.json().errorCode).to.eql('USER_PENDING'));",
+              "pm.test('Mensaje: aprobacion', () => pm.expect(pm.response.json().message).to.include('aprobacion'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "description": "Esperado: 403 USER_PENDING: Su solicitud se encuentra en aprobacion.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"correo\": \"sofia.herrera@logitrack.com\",\n    \"contrasena\": \"Empleado2026*\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "4. Login INACTIVO (Julian, desvinculado)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('403 esperado', () => pm.response.to.have.status(403));",
+              "pm.test('errorCode USER_INACTIVE', () => pm.expect(pm.response.json().errorCode).to.eql('USER_INACTIVE'));",
+              "pm.test('Mensaje: desvinculado', () => pm.expect(pm.response.json().message).to.include('desvinculado'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "description": "Esperado: 403 USER_INACTIVE: Ya no tiene acceso, usuario desvinculado.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"correo\": \"julian.castro@logitrack.com\",\n    \"contrasena\": \"Empleado2026*\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "5. Login con contrasena incorrecta",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('401 esperado', () => pm.response.to.have.status(401));",
+              "pm.test('errorCode BAD_CREDENTIALS', () => pm.expect(pm.response.json().errorCode).to.eql('BAD_CREDENTIALS'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "description": "Esperado: 401 BAD_CREDENTIALS: Usuario o contrasena incorrectos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"correo\": \"admin@logitrack.com\",\n    \"contrasena\": \"claveIncorrecta1\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "6. Login con correo invalido (@Valid)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 esperado', () => pm.response.to.have.status(400));",
+              "pm.test('errorCode VALIDATION_FAILED', () => pm.expect(pm.response.json().errorCode).to.eql('VALIDATION_FAILED'));",
+              "pm.test('Mensaje de correo', () => pm.expect(pm.response.json().errors).to.have.property('correo'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "description": "Esperado: 400 VALIDATION_FAILED en el campo correo.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"correo\": \"no-es-correo\",\n    \"contrasena\": \"\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "7. Pedir bodegas SIN token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('401 esperado', () => pm.response.to.have.status(401));",
+              "pm.test('errorCode UNAUTHORIZED', () => pm.expect(pm.response.json().errorCode).to.eql('UNAUTHORIZED'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/bodegas",
+        "description": "Esperado: 401 UNAUTHORIZED: la API esta protegida.",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "8. Pedir bodegas con token falso",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('401 esperado', () => pm.response.to.have.status(401));",
+              "pm.test('errorCode UNAUTHORIZED', () => pm.expect(pm.response.json().errorCode).to.eql('UNAUTHORIZED'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/bodegas",
+        "description": "Esperado: 401 UNAUTHORIZED.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "token.falso.123",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "9. Pedir bodegas CON token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('5 bodegas o mas', () => pm.expect(pm.response.json().length).to.be.at.least(5));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/bodegas",
+        "description": "Esperado: 200 con las 5 bodegas. Usa el token pegado en la coleccion."
+      }
+    }
+  ]
+}

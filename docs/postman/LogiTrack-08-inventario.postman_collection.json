@@ -1,0 +1,172 @@
+{
+  "info": {
+    "name": "LogiTrack - 8. Inventario",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Consultas de stock por bodega y producto (tabla intermedia bodega_producto). Solo lectura: el inventario cambia con movimientos. Antes de ejecutar: pega el token del paso 1 de 'LogiTrack - 0. Auth (JWT)' en Authorization > Bearer Token de esta coleccion."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Inventario de una bodega (Central Bucaramanga)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Todos de la bodega 1', () => pm.expect(pm.response.json().every(x => x.bodegaId === 1)).to.be.true);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/inventario/bodega/1",
+        "description": "Esperado: 200 con los 16 productos y sus cantidades."
+      }
+    },
+    {
+      "name": "2. Inventario de Bodega Cali",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Todos de Cali', () => pm.expect(pm.response.json().every(x => x.bodegaId === 5)).to.be.true);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/inventario/bodega/5",
+        "description": "Esperado: 200 con los productos de Cali."
+      }
+    },
+    {
+      "name": "3. En que bodegas esta un producto (PS5 Slim)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Todos PS5 Slim', () => pm.expect(pm.response.json().every(x => x.productoId === 1)).to.be.true);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/inventario/producto/1",
+        "description": "Esperado: 200: PS5 Slim en las 5 bodegas."
+      }
+    },
+    {
+      "name": "4. Productos con stock bajo (menos de 10)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Todos por debajo de 10', () => pm.expect(pm.response.json().every(x => x.cantidad < 10 && x.stockBajo)).to.be.true);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/inventario/stock-bajo",
+        "description": "Esperado: 200 ordenado de menor a mayor cantidad."
+      }
+    },
+    {
+      "name": "5. Stock bajo con limite 20",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Todos por debajo de 20', () => pm.expect(pm.response.json().every(x => x.cantidad < 20)).to.be.true);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/inventario/stock-bajo?limite=20",
+        "description": "Esperado: 200 con cantidades menores a 20."
+      }
+    },
+    {
+      "name": "6. Stock bajo de una bodega (Floridablanca)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 esperado', () => pm.response.to.have.status(200));",
+              "pm.test('Solo bodega 2', () => pm.expect(pm.response.json().every(x => x.bodegaId === 2)).to.be.true);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/inventario/stock-bajo?bodegaId=2",
+        "description": "Esperado: 200 solo Floridablanca."
+      }
+    },
+    {
+      "name": "7. Error: bodega que no existe",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 esperado', () => pm.response.to.have.status(404));",
+              "pm.test('errorCode RESOURCE_NOT_FOUND', () => pm.expect(pm.response.json().errorCode).to.eql('RESOURCE_NOT_FOUND'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/inventario/bodega/99999",
+        "description": "Esperado: 404 RESOURCE_NOT_FOUND."
+      }
+    }
+  ]
+}
