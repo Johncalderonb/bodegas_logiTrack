@@ -18,7 +18,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-///auth/login (valida credenciales y estado: 4 mensajes) y /auth/register (queda PENDIENTE). Son los unicos endpoints publicos
+/**
+ * Endpoints públicos /auth/login y /auth/register (sin token).
+ *
+ * /auth/login (valida credenciales y estado: 4 mensajes) y /auth/register (queda PENDIENTE). Son
+ * los unicos endpoints publicos
+ */
 @RestController
 @RequestMapping("/auth")
 @RequiredArgsConstructor

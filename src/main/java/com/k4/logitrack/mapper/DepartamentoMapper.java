@@ -5,6 +5,9 @@ import com.k4.logitrack.dto.response.DepartamentoResponseDto;
 import com.k4.logitrack.model.Departamento;
 import org.springframework.stereotype.Component;
 
+/**
+ * Convierte entre DepartamentoRequestDto, Departamento y DepartamentoResponseDto.
+ */
 @Component
 public class DepartamentoMapper {
 

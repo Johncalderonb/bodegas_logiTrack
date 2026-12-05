@@ -6,7 +6,11 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-//Categoria del producto (ej: Consolas, Videojuegos, Controles, Accesorios)
+/**
+ * Categoría de producto (consolas, videojuegos, accesorios...), normalizada en su propia tabla.
+ *
+ * Categoria del producto (ej: Consolas, Videojuegos, Controles, Accesorios)
+ */
 @Entity
 @Table(name = "categoria")
 @Getter @Setter

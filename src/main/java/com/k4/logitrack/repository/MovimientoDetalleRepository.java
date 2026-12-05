@@ -11,6 +11,9 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Ranking de productos más movidos (paginado para el top N).
+ */
 @Repository
 public interface MovimientoDetalleRepository extends JpaRepository<MovimientoDetalle, Long> {
 

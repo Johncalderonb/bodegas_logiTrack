@@ -1,6 +1,10 @@
 package com.k4.logitrack.dto.response;
 
-//Linea del movimiento: producto y cantidad
+/**
+ * Línea de un movimiento con datos del producto y la cantidad.
+ *
+ * Linea del movimiento: producto y cantidad
+ */
 public record MovimientoDetalleResponseDto(
         Long id,
         Long productoId,

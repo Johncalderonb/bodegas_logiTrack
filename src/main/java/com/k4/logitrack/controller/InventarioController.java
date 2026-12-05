@@ -16,7 +16,11 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-//http://localhost:8080/api/inventario
+/**
+ * Endpoints /api/inventario: stock por bodega, por producto y productos con stock bajo.
+ *
+ * Http://localhost:8080/api/inventario
+ */
 //Solo consultas: el inventario cambia unicamente con movimientos
 @RestController
 @RequestMapping("/api/inventario")

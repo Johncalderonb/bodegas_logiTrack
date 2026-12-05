@@ -5,6 +5,9 @@ import com.k4.logitrack.dto.response.CategoriaResponseDto;
 import com.k4.logitrack.model.Categoria;
 import org.springframework.stereotype.Component;
 
+/**
+ * Convierte entre CategoriaRequestDto, Categoria y CategoriaResponseDto.
+ */
 @Component
 public class CategoriaMapper {
 

@@ -6,7 +6,11 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
-//Body para crear o actualizar una ciudad; se recibe solo el id del departamento
+/**
+ * Datos para crear o editar una ciudad y el departamento al que pertenece.
+ *
+ * Body para crear o actualizar una ciudad; se recibe solo el id del departamento
+ */
 @Schema(description = "Datos para crear o actualizar una ciudad")
 public record CiudadRequestDto(
         @Schema(description = "Nombre de la ciudad", example = "Bucaramanga")

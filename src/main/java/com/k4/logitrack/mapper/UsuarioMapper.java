@@ -9,6 +9,9 @@ import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 
+/**
+ * Convierte RegisterRequest en Usuario y Usuario en UsuarioResponseDto.
+ */
 @Component
 public class UsuarioMapper {
 

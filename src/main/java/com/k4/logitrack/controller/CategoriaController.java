@@ -18,7 +18,11 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-//http://localhost:8080/api/categorias
+/**
+ * Endpoints /api/categorias: CRUD de categorías.
+ *
+ * Http://localhost:8080/api/categorias
+ */
 @RestController
 @RequestMapping("/api/categorias")
 @RequiredArgsConstructor

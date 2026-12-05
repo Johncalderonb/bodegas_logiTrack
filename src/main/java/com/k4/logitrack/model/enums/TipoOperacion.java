@@ -1,6 +1,10 @@
 package com.k4.logitrack.model.enums;
 
-//Operacion que registra la auditoria
+/**
+ * Operación auditada: INSERT, UPDATE o DELETE.
+ *
+ * Operacion que registra la auditoria
+ */
 public enum TipoOperacion {
     INSERT,
     UPDATE,

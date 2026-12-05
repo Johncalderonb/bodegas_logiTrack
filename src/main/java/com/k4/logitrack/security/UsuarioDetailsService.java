@@ -10,7 +10,11 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
-//Carga el usuario por correo para Spring Security.
+/**
+ * Carga el usuario por correo para Spring Security; solo los usuarios ACTIVO quedan habilitados.
+ *
+ * Carga el usuario por correo para Spring Security.
+ */
 //Solo los ACTIVOS quedan habilitados: si el admin despide a alguien, su token deja de servir de inmediato
 @Service
 @RequiredArgsConstructor

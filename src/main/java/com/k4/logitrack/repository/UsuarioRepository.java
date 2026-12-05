@@ -9,6 +9,9 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Usuarios por correo, estado o bodega; usado por el login y el panel de administración.
+ */
 @Repository
 public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 

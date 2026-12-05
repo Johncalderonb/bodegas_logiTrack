@@ -10,7 +10,12 @@ import org.hibernate.annotations.Formula;
 
 import java.math.BigDecimal;
 
-//Producto que se crea una sola vez. Las cantidades por bodega van en BodegaProducto
+/**
+ * Producto del catálogo: SKU único, nombre, plataforma, categoría y precio. El stock total se
+ * calcula con @Formula sumando bodega_producto.
+ *
+ * Producto que se crea una sola vez. Las cantidades por bodega van en BodegaProducto
+ */
 @Entity
 @Table(name = "producto")
 @Getter @Setter

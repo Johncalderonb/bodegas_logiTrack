@@ -17,6 +17,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+/**
+ * CRUD de bodegas. Solo ADMIN escribe; no deja borrar una bodega con stock, movimientos o
+ * empleados.
+ */
 @Service
 @RequiredArgsConstructor
 public class BodegaServiceImpl implements BodegaService {

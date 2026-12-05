@@ -13,6 +13,8 @@ API REST en **Spring Boot** para un almacén de **consolas y videojuegos** (Play
 
 Desplegada en **Railway** con MySQL. Para probarla en Swagger: `POST /auth/login` con `admin@logitrack.com` / `Admin2026*`, copie el token y péguelo en **Authorize**.
 
+**Documentación:** [Guía del proyecto (HTML)](docs/guia-proyecto.html) · [Arquitectura](docs/ARQUITECTURA.md) · [Manual de usuario](docs/MANUAL_USUARIO.md). Todas las clases tienen Javadoc.
+
 ![Dashboard](docs/img/dashboard.jpg)
 
 ---

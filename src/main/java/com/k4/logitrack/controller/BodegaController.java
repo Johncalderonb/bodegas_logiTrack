@@ -19,7 +19,11 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-//http://localhost:8080/api/bodegas
+/**
+ * Endpoints /api/bodegas: CRUD y filtros por ciudad o departamento.
+ *
+ * Http://localhost:8080/api/bodegas
+ */
 @RestController
 @RequestMapping("/api/bodegas")
 @RequiredArgsConstructor

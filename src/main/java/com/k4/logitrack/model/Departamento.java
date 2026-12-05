@@ -6,7 +6,11 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-//Departamento de Colombia donde hay sedes (ej: Cundinamarca, Antioquia, Santander)
+/**
+ * Departamento de Colombia; primer nivel de la jerarquía de sedes.
+ *
+ * Departamento de Colombia donde hay sedes (ej: Cundinamarca, Antioquia, Santander)
+ */
 @Entity
 @Table(name = "departamento")
 @Getter @Setter

@@ -23,7 +23,11 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.util.List;
 
-//http://localhost:8080/api/movimientos
+/**
+ * Endpoints /api/movimientos: registrar, listar con filtros, ver, editar observación y anular.
+ *
+ * Http://localhost:8080/api/movimientos
+ */
 @RestController
 @RequestMapping("/api/movimientos")
 @RequiredArgsConstructor

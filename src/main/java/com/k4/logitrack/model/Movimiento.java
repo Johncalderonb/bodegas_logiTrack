@@ -11,7 +11,12 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-//Movimiento de inventario:
+/**
+ * Encabezado de un movimiento de inventario: tipo (ENTRADA, SALIDA, TRANSFERENCIA), fecha,
+ * bodegas origen/destino, usuario responsable y observación.
+ *
+ * Movimiento de inventario:
+ */
 //ENTRADA -> solo bodegaDestino (suma) | SALIDA -> solo bodegaOrigen (resta)
 //TRANSFERENCIA -> bodegaOrigen (resta) y bodegaDestino (suma)
 @Entity

@@ -5,7 +5,11 @@ import com.k4.logitrack.model.enums.Rol;
 
 import java.time.LocalDateTime;
 
-//Respuesta de un usuario (sin la contrasena)
+/**
+ * Usuario devuelto por la API, sin la contraseña.
+ *
+ * Respuesta de un usuario (sin la contrasena)
+ */
 public record UsuarioResponseDto(
         Long id,
         String nombre,

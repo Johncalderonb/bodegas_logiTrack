@@ -12,7 +12,13 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
-//Devuelve el usuario logueado (desde el token) para registrar movimientos, filtrar por su bodega y guardar quien hizo cada auditoria
+/**
+ * Da acceso al usuario autenticado desde los servicios: correo, entidad, si es ADMIN y
+ * exigirAdmin().
+ *
+ * Devuelve el usuario logueado (desde el token) para registrar movimientos, filtrar por su bodega
+ * y guardar quien hizo cada auditoria
+ */
 @Component
 @RequiredArgsConstructor
 public class UsuarioActual {

@@ -17,7 +17,12 @@ import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-//Convierte una entidad en un Map simple (campo -> valor) que luego Jackson pasa a JSON.
+/**
+ * Construye por reflexión un mapa con los campos de la entidad: relaciones como xId, contraseña
+ * enmascarada y números/fechas normalizados.
+ *
+ * Convierte una entidad en un Map simple (campo -> valor) que luego Jackson pasa a JSON.
+ */
 //- Las relaciones (@ManyToOne) se guardan solo como su id: bodega -> "bodegaId": 3
 //- Las listas (@OneToMany), los campos @Transient y @Formula no se incluyen
 //- La contrasena nunca se guarda en la auditoria

@@ -6,6 +6,9 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
+/**
+ * Bodegas filtradas por ciudad o departamento.
+ */
 @Repository
 public interface BodegaRepository extends JpaRepository<Bodega, Long> {
 

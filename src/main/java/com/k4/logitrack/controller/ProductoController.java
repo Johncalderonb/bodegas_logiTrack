@@ -20,7 +20,11 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-//http://localhost:8080/api/productos
+/**
+ * Endpoints /api/productos: CRUD, búsqueda por SKU y filtros.
+ *
+ * Http://localhost:8080/api/productos
+ */
 @RestController
 @RequestMapping("/api/productos")
 @RequiredArgsConstructor

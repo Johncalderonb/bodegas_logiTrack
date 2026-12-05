@@ -4,7 +4,13 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-//Reporte general del dashboard: indicadores, stock por bodega, productos mas movidos y movimientos por mes
+/**
+ * Respuesta del dashboard: totales, valor del inventario, stock bajo, movimientos del periodo y
+ * las series para las gráficas.
+ *
+ * Reporte general del dashboard: indicadores, stock por bodega, productos mas movidos y
+ * movimientos por mes
+ */
 public record ReporteResumenDto(
         LocalDate desde,
         LocalDate hasta,

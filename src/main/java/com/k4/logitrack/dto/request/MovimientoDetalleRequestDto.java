@@ -5,7 +5,11 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
-//Un producto y la cantidad que se mueve
+/**
+ * Una línea del movimiento: productoId y cantidad positiva.
+ *
+ * Un producto y la cantidad que se mueve
+ */
 @Schema(description = "Producto y cantidad del movimiento")
 public record MovimientoDetalleRequestDto(
         @Schema(description = "Id del producto", example = "1")

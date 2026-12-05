@@ -13,6 +13,10 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Inventario: búsqueda con bloqueo pesimista para actualizar stock, stock bajo, stock por bodega,
+ * unidades por plataforma y validaciones de borrado.
+ */
 @Repository
 public interface BodegaProductoRepository extends JpaRepository<BodegaProducto, Long> {
 

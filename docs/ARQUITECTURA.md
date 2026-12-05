@@ -275,3 +275,27 @@ Consultas JPQL con constructor (`SELECT new ...Dto(...)`) en los repositorios:
 | Stock bajo | `cantidad < :limite` ordenado de menor a mayor |
 
 `GET /api/reportes/resumen` reúne todo en una sola respuesta para que el dashboard cargue con una petición.
+
+## 8. Despliegue
+
+La API está desplegada en **Railway** junto a un servicio MySQL del mismo proyecto.
+
+```mermaid
+flowchart LR
+    GH[GitHub<br/>bodegas_logiTrack] -->|push a master| RW[Railway<br/>build Maven + Java 21]
+    RW --> API[API Spring Boot<br/>bodegaslogitrack-production.up.railway.app]
+    API -->|JDBC| DB[(MySQL Railway<br/>logitrack_db)]
+    FE[Frontend<br/>Live Server] -->|fetch + JWT| API
+```
+
+- Cada `push` a `master` vuelve a compilar y desplegar automáticamente.
+- Las credenciales de la base se toman de las variables del servicio MySQL (`${{MySQL.MYSQLHOST}}`, etc.); no hay contraseñas en el código.
+- `JWT_SECRET` la genera Railway, por lo que los tokens de producción no se pueden firmar con la clave de desarrollo.
+- `schema.sql` crea las tablas si no existen y `data.sql` carga los datos de prueba una sola vez (tabla `datos_semilla`).
+- `CORS_ORIGINS` incluye Live Server (`127.0.0.1:5500`, `localhost:5500`) y el propio dominio para que Swagger funcione.
+
+| | URL |
+|---|---|
+| API | https://bodegaslogitrack-production.up.railway.app |
+| Swagger | https://bodegaslogitrack-production.up.railway.app/swagger-ui/index.html |
+| Repositorio | https://github.com/Johncalderonb/bodegas_logiTrack |

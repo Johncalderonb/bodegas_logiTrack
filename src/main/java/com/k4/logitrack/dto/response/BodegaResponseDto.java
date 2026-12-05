@@ -1,6 +1,10 @@
 package com.k4.logitrack.dto.response;
 
-//Lo que se devuelve al consultar una bodega (incluye ciudad, departamento y encargado)
+/**
+ * Bodega con su ciudad, departamento y encargado.
+ *
+ * Lo que se devuelve al consultar una bodega (incluye ciudad, departamento y encargado)
+ */
 public record BodegaResponseDto(
         Long id,
         String nombre,

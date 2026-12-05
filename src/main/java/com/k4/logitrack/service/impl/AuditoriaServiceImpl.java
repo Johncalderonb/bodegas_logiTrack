@@ -17,6 +17,10 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 
+/**
+ * Consulta la auditoría exigiendo rol ADMIN y normaliza el nombre de la entidad (por ejemplo
+ * 'inventario' → BodegaProducto).
+ */
 @Service
 @RequiredArgsConstructor
 public class AuditoriaServiceImpl implements AuditoriaService {

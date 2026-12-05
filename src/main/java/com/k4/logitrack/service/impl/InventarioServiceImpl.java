@@ -21,6 +21,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+/**
+ * Consulta de stock (el empleado solo ve su bodega). sumar/restar se ejecutan dentro de la
+ * transacción del movimiento (Propagation.MANDATORY) y restar valida stock suficiente.
+ */
 @Service
 @RequiredArgsConstructor
 public class InventarioServiceImpl implements InventarioService {

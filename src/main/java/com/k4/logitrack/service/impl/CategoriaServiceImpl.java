@@ -16,6 +16,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+/**
+ * CRUD de categorías. No deja borrar una categoría con productos.
+ */
 @Service
 @RequiredArgsConstructor
 public class CategoriaServiceImpl implements CategoriaService {

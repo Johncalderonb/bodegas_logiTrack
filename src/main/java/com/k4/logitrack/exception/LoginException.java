@@ -3,7 +3,13 @@ package com.k4.logitrack.exception;
 import lombok.Getter;
 import org.springframework.http.HttpStatus;
 
-//Errores del login: credenciales incorrectas (401), solicitud PENDIENTE de aprobacion (403) o usuario INACTIVO / desvinculado (403)
+/**
+ * Error de autenticación con su propio código y estado HTTP: BAD_CREDENTIALS (401), USER_PENDING
+ * (403) o USER_INACTIVE (403).
+ *
+ * Errores del login: credenciales incorrectas (401), solicitud PENDIENTE de aprobacion (403) o
+ * usuario INACTIVO / desvinculado (403)
+ */
 @Getter
 public class LoginException extends RuntimeException {
 

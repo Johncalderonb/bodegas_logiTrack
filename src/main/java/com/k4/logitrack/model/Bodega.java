@@ -6,7 +6,12 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-//Bodega (sede) donde se almacenan las consolas, videojuegos y accesorios
+/**
+ * Bodega física: nombre, ubicación, capacidad máxima, ciudad y encargado (usuario). Agrupa el
+ * inventario de bodega_producto.
+ *
+ * Bodega (sede) donde se almacenan las consolas, videojuegos y accesorios
+ */
 @Entity
 @Table(name = "bodega")
 @Getter @Setter

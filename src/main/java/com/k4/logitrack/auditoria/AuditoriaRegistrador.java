@@ -16,7 +16,12 @@ import tools.jackson.databind.ObjectMapper;
 import java.time.LocalDateTime;
 import java.util.Map;
 
-//Guarda el registro de auditoria. Dos reglas importantes:
+/**
+ * Convierte las fotos a JSON con Jackson y guarda el registro al confirmarse la transacción, en
+ * una transacción nueva (REQUIRES_NEW).
+ *
+ * Guarda el registro de auditoria. Dos reglas importantes:
+ */
 //1. Solo se guarda si la transaccion principal se confirma (afterCommit): si un movimiento
 //   falla por stock insuficiente, no quedan auditorias de cambios que nunca ocurrieron.
 //2. Se guarda en una transaccion nueva, porque la principal ya termino.

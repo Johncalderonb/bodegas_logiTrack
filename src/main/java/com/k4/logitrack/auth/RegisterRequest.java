@@ -4,7 +4,12 @@ import com.k4.logitrack.model.enums.Rol;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.*;
 
-//Cuerpo del registro: nombre, apellido, direccion, rol, correo, contrasena. El usuario queda PENDIENTE
+/**
+ * Cuerpo del registro: nombre, apellido, dirección, rol, correo y contraseña (letras y números).
+ *
+ * Cuerpo del registro: nombre, apellido, direccion, rol, correo, contrasena. El usuario queda
+ * PENDIENTE
+ */
 @Schema(description = "Solicitud de registro (queda PENDIENTE hasta que el administrador la apruebe)")
 public record RegisterRequest(
         @Schema(example = "Laura")

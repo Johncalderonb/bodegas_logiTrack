@@ -7,6 +7,10 @@ import com.k4.logitrack.model.Producto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+/**
+ * Convierte entre ProductoRequestDto, Producto y ProductoResponseDto (SKU en mayúsculas, stock 0
+ * si no hay inventario).
+ */
 @Component
 @RequiredArgsConstructor
 public class ProductoMapper {

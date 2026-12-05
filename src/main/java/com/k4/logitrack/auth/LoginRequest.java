@@ -4,7 +4,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
-//Cuerpo del login: correo y contrasena
+/**
+ * Cuerpo del login: correo y contraseña.
+ *
+ * Cuerpo del login: correo y contrasena
+ */
 @Schema(description = "Credenciales de acceso")
 public record LoginRequest(
         @Schema(example = "admin@logitrack.com")

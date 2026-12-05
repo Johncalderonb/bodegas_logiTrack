@@ -9,7 +9,12 @@ import lombok.Setter;
 
 import java.util.Map;
 
-//Clase padre de todas las entidades que se auditan.
+/**
+ * Superclase (@MappedSuperclass) de las entidades auditadas. Registra AuditoriaListener y guarda
+ * en un campo @Transient el estado anterior de la entidad para comparar en los UPDATE.
+ *
+ * Clase padre de todas las entidades que se auditan.
+ */
 //@MappedSuperclass: no crea tabla, solo hereda el listener y el campo temporal.
 @MappedSuperclass
 @EntityListeners(AuditoriaListener.class)

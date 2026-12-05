@@ -19,7 +19,11 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.util.List;
 
-//http://localhost:8080/api/auditorias
+/**
+ * Endpoints /api/auditorias: listado con filtros, detalle e historial de una entidad.
+ *
+ * Http://localhost:8080/api/auditorias
+ */
 //Solo lectura: los registros se crean automaticamente con el AuditoriaListener
 @RestController
 @RequestMapping("/api/auditorias")

@@ -2,7 +2,12 @@ package com.k4.logitrack.dto.response;
 
 import java.math.BigDecimal;
 
-//Reporte: stock de una bodega (unidades, productos distintos, valor en pesos y % de ocupacion)
+/**
+ * Reporte por bodega: unidades, productos distintos, valor del inventario y porcentaje de
+ * ocupación (calculado en el constructor).
+ *
+ * Reporte: stock de una bodega (unidades, productos distintos, valor en pesos y % de ocupacion)
+ */
 public record StockBodegaDto(
         Long bodegaId,
         String bodega,

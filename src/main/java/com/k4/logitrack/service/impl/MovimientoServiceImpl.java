@@ -27,6 +27,10 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * Registra movimientos todo-o-nada: valida bodegas según el tipo, productos repetidos, bodega del
+ * empleado y capacidad, y actualiza bodega_producto. Anular revierte el stock (solo ADMIN).
+ */
 @Service
 @RequiredArgsConstructor
 public class MovimientoServiceImpl implements MovimientoService {

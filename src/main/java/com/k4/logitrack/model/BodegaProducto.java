@@ -6,7 +6,12 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-//Tabla intermedia: cuantas unidades de un producto hay en una bodega
+/**
+ * Tabla intermedia bodega_producto: cuántas unidades de un producto hay en una bodega. Es la
+ * única fuente del stock; los movimientos la suman o restan.
+ *
+ * Tabla intermedia: cuantas unidades de un producto hay en una bodega
+ */
 @Entity
 @Table(name = "bodega_producto",
         uniqueConstraints = @UniqueConstraint(columnNames = {"bodega_id", "producto_id"}))

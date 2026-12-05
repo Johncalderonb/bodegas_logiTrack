@@ -11,6 +11,9 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Movimientos filtrados por tipo, bodega y fechas, y conteo por mes para el dashboard.
+ */
 @Repository
 public interface MovimientoRepository extends JpaRepository<Movimiento, Long> {
 

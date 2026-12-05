@@ -19,6 +19,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+/**
+ * Panel de usuarios: aceptar exige bodega para empleados, declinar borra la solicitud pendiente,
+ * despedir pasa a INACTIVO. Nadie puede cambiar su propio estado.
+ */
 @Service
 @RequiredArgsConstructor
 public class UsuarioServiceImpl implements UsuarioService {

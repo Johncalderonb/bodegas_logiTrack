@@ -10,6 +10,9 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Productos filtrados por nombre, categoría y plataforma; búsqueda por SKU.
+ */
 @Repository
 public interface ProductoRepository extends JpaRepository<Producto, Long> {
 

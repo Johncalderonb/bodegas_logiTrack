@@ -4,7 +4,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-//Body para crear o actualizar una categoria
+/**
+ * Datos para crear o editar una categoría.
+ *
+ * Body para crear o actualizar una categoria
+ */
 @Schema(description = "Datos para crear o actualizar una categoria")
 public record CategoriaRequestDto(
         @Schema(description = "Nombre de la categoria", example = "Consolas")

@@ -21,7 +21,12 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.util.List;
 
-///api/reportes: resumen general, stock por bodega, productos mas movidos, movimientos por mes (dashboard)
+/**
+ * Endpoints /api/reportes: resumen del dashboard y reportes individuales.
+ *
+ * /api/reportes: resumen general, stock por bodega, productos mas movidos, movimientos por mes
+ * (dashboard)
+ */
 @RestController
 @RequestMapping("/api/reportes")
 @RequiredArgsConstructor

@@ -8,6 +8,9 @@ import com.k4.logitrack.model.Usuario;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+/**
+ * Convierte entre BodegaRequestDto, Bodega y BodegaResponseDto.
+ */
 @Component
 @RequiredArgsConstructor
 public class BodegaMapper {

@@ -6,7 +6,11 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-//Un producto y su cantidad dentro de un movimiento
+/**
+ * Línea de un movimiento: producto y cantidad. Un movimiento puede tener varios productos.
+ *
+ * Un producto y su cantidad dentro de un movimiento
+ */
 @Entity
 @Table(name = "movimiento_detalle")
 @Getter @Setter

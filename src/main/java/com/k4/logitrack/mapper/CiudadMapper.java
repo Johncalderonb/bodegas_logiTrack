@@ -7,6 +7,9 @@ import com.k4.logitrack.model.Departamento;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+/**
+ * Convierte entre CiudadRequestDto, Ciudad y CiudadResponseDto.
+ */
 @Component
 @RequiredArgsConstructor
 public class CiudadMapper {

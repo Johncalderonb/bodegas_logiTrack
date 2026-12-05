@@ -10,7 +10,12 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
-//Usuario del sistema. Se registra desde el login y queda PENDIENTE hasta que el ADMIN lo acepte
+/**
+ * Usuario del sistema: datos personales, correo único, contraseña cifrada con BCrypt, rol, estado
+ * y bodega asignada.
+ *
+ * Usuario del sistema. Se registra desde el login y queda PENDIENTE hasta que el ADMIN lo acepte
+ */
 @Entity
 @Table(name = "usuario")
 @Getter @Setter

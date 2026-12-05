@@ -9,7 +9,12 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
-//Registro automatico de cada INSERT, UPDATE y DELETE del sistema
+/**
+ * Registro de auditoría: entidad afectada, id, tipo de operación, usuario, fecha y los valores
+ * anterior/nuevo en columnas JSON. No hereda de EntidadAuditable para no auditarse a sí misma.
+ *
+ * Registro automatico de cada INSERT, UPDATE y DELETE del sistema
+ */
 //INSERT: antes = null, despues = JSON | DELETE: antes = JSON, despues = null | UPDATE: ambos
 @Entity
 @Table(name = "auditoria")

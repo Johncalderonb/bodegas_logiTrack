@@ -12,7 +12,11 @@ import org.springframework.context.annotation.Configuration;
 
 import java.util.List;
 
-//Configuracion de Swagger/OpenAPI 3 con el boton Authorize (bearerAuth)
+/**
+ * Configura Swagger/OpenAPI: título, descripción, grupos de endpoints y el esquema bearerAuth.
+ *
+ * Configuracion de Swagger/OpenAPI 3 con el boton Authorize (bearerAuth)
+ */
 //http://localhost:8080/swagger-ui/index.html
 @Configuration
 public class OpenApiConfig {

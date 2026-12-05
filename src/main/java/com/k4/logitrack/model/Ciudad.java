@@ -6,7 +6,11 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-//Ciudad donde puede haber una o varias bodegas (sedes)
+/**
+ * Ciudad perteneciente a un departamento; agrupa bodegas (Departamento → Ciudad → Bodega).
+ *
+ * Ciudad donde puede haber una o varias bodegas (sedes)
+ */
 @Entity
 @Table(name = "ciudad")
 @Getter @Setter

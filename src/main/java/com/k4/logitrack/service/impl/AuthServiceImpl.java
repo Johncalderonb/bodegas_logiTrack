@@ -17,6 +17,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Valida credenciales con BCrypt, revisa el estado del usuario y devuelve el JWT con uno de los 4
+ * mensajes de login. El registro deja al usuario PENDIENTE.
+ */
 @Service
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {

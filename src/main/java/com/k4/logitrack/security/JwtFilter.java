@@ -14,7 +14,12 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
-//Lee el header Authorization: Bearer <token> en cada peticion y autentica al usuario.
+/**
+ * Filtro que se ejecuta una vez por petición: lee el header Authorization: Bearer, valida el
+ * token y autentica al usuario si está ACTIVO.
+ *
+ * Lee el header Authorization: Bearer <token> en cada peticion y autentica al usuario.
+ */
 //OncePerRequestFilter: garantiza que se ejecute una sola vez por peticion
 @Component
 @RequiredArgsConstructor

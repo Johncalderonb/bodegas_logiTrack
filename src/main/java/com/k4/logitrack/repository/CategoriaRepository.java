@@ -4,6 +4,9 @@ import com.k4.logitrack.model.Categoria;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+/**
+ * Acceso a datos de categorías.
+ */
 @Repository
 public interface CategoriaRepository extends JpaRepository<Categoria, Long> {
 

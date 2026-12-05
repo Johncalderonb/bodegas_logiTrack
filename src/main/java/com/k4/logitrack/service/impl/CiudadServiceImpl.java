@@ -18,6 +18,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+/**
+ * CRUD de ciudades. Evita nombres repetidos dentro del mismo departamento y no borra ciudades con
+ * bodegas.
+ */
 @Service
 @RequiredArgsConstructor
 public class CiudadServiceImpl implements CiudadService {

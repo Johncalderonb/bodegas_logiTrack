@@ -10,6 +10,10 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Consultas de auditoría con filtros opcionales (usuario, entidad, tipo, fechas) e historial de
+ * una entidad.
+ */
 @Repository
 public interface AuditoriaRepository extends JpaRepository<Auditoria, Long> {
 

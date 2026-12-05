@@ -9,7 +9,12 @@ import jakarta.validation.constraints.Size;
 
 import java.util.List;
 
-//Body para registrar un movimiento. El usuario NO se envia: se toma del token.
+/**
+ * Datos para registrar un movimiento: tipo, bodegas origen/destino, observación y lista de
+ * detalles (mínimo uno).
+ *
+ * Body para registrar un movimiento. El usuario NO se envia: se toma del token.
+ */
 //ENTRADA: solo bodegaDestinoId | SALIDA: solo bodegaOrigenId | TRANSFERENCIA: ambas
 @Schema(description = "Datos para registrar un movimiento de inventario")
 public record MovimientoRequestDto(

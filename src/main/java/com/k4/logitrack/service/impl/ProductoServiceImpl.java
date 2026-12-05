@@ -20,6 +20,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+/**
+ * CRUD de productos con SKU único en mayúsculas. No borra productos con stock o movimientos.
+ */
 @Service
 @RequiredArgsConstructor
 public class ProductoServiceImpl implements ProductoService {

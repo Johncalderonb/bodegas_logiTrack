@@ -9,6 +9,9 @@ import org.springframework.stereotype.Component;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Convierte Movimiento y sus detalles en MovimientoResponseDto.
+ */
 @Component
 public class MovimientoMapper {
 

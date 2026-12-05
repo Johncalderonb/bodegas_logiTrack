@@ -26,7 +26,12 @@ import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
 
-//Rutas publicas (/auth/login, /auth/register y Swagger), todo lo demas exige token JWT.
+/**
+ * Seguridad sin sesión (stateless): rutas públicas, filtro JWT, CORS, respuestas 401/403 en JSON
+ * y PasswordEncoder BCrypt.
+ *
+ * Rutas publicas (/auth/login, /auth/register y Swagger), todo lo demas exige token JWT.
+ */
 //Los roles (ADMIN / EMPLEADO) se validan en los services y en el menu del frontend
 @Configuration
 @RequiredArgsConstructor

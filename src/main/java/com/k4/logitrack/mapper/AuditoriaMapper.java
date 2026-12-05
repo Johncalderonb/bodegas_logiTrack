@@ -9,7 +9,12 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.util.Map;
 
-//Solo entityToDto: la auditoria la crea el sistema, nunca llega desde un request
+/**
+ * Convierte Auditoria en AuditoriaResponseDto, leyendo los JSON anterior/nuevo con Jackson
+ * (TypeReference a Map).
+ *
+ * Solo entityToDto: la auditoria la crea el sistema, nunca llega desde un request
+ */
 @Component
 @RequiredArgsConstructor
 public class AuditoriaMapper {

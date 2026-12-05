@@ -11,7 +11,11 @@ import java.nio.charset.StandardCharsets;
 import java.security.Key;
 import java.util.Date;
 
-//Genera y valida el token JWT (incluye el rol del usuario)
+/**
+ * Genera y valida tokens JWT firmados con HS256 (correo como subject, rol y nombre como claims).
+ *
+ * Genera y valida el token JWT (incluye el rol del usuario)
+ */
 @Service
 public class JwtService {
 

@@ -4,9 +4,11 @@ Guía corta para usar LogiTrack desde el navegador.
 
 ## Antes de empezar
 
-1. Inicie el backend (ver el [README](../README.md#cómo-ejecutarlo)).
-2. Abra la carpeta `frontend-logitrack` en VS Code y haga clic en **Go Live** (Live Server).
-3. Entre a `http://127.0.0.1:5500/index.html` (o a la ruta que muestre Live Server).
+1. Abra la carpeta `frontend-logitrack` en VS Code y haga clic en **Go Live** (Live Server).
+2. Entre a `http://127.0.0.1:5500/index.html` (o a la ruta que muestre Live Server).
+3. En la pantalla de login, el selector **Servidor** indica a qué API se conecta:
+   - **Railway (producción)** — opción por defecto, usa la API desplegada en `https://bodegaslogitrack-production.up.railway.app`. No necesita levantar nada.
+   - **Local** — usa `http://localhost:8080`; primero inicie el backend (ver el [README](../README.md#cómo-ejecutarlo)).
 
 ## 1. Solicitar acceso
 

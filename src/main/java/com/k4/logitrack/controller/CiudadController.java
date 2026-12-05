@@ -18,7 +18,11 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-//http://localhost:8080/api/ciudades
+/**
+ * Endpoints /api/ciudades: CRUD y ciudades de un departamento.
+ *
+ * Http://localhost:8080/api/ciudades
+ */
 @RestController
 @RequestMapping("/api/ciudades")
 @RequiredArgsConstructor

@@ -10,7 +10,13 @@ import org.springframework.stereotype.Component;
 import java.util.Map;
 import java.util.Objects;
 
-//EntityListener de JPA: se ejecuta solo cada vez que Hibernate guarda, actualiza o elimina una entidad.
+/**
+ * EntityListener JPA: toma la foto del estado anterior al cargar (@PostLoad) y registra INSERT,
+ * UPDATE y DELETE.
+ *
+ * EntityListener de JPA: se ejecuta solo cada vez que Hibernate guarda, actualiza o elimina una
+ * entidad.
+ */
 //  INSERT -> antes = null,  despues = JSON
 //  UPDATE -> antes = JSON (foto de @PostLoad), despues = JSON
 //  DELETE -> antes = JSON,  despues = null

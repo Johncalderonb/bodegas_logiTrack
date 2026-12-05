@@ -6,7 +6,13 @@ import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
 
-//Body para crear o actualizar un producto. No lleva stock: las cantidades entran por Movimientos (ENTRADA)
+/**
+ * Datos para crear o editar un producto: SKU, nombre, descripción, plataforma, categoría y
+ * precio.
+ *
+ * Body para crear o actualizar un producto. No lleva stock: las cantidades entran por Movimientos
+ * (ENTRADA)
+ */
 @Schema(description = "Datos para crear o actualizar un producto")
 public record ProductoRequestDto(
         @Schema(description = "Codigo unico del producto", example = "PS5-SLIM-1TB")

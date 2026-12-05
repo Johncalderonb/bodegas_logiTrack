@@ -18,6 +18,10 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 
+/**
+ * Arma el dashboard (por defecto el mes actual): totales, stock por bodega, top de productos,
+ * movimientos por mes y unidades por plataforma.
+ */
 @Service
 @RequiredArgsConstructor
 public class ReporteServiceImpl implements ReporteService {

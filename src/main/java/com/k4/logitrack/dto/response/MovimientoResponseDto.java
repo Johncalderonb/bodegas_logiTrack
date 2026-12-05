@@ -5,7 +5,11 @@ import com.k4.logitrack.model.enums.TipoMovimiento;
 import java.time.LocalDateTime;
 import java.util.List;
 
-//Lo que se devuelve al consultar un movimiento
+/**
+ * Movimiento completo: tipo, fecha, bodegas, usuario, observación y detalles.
+ *
+ * Lo que se devuelve al consultar un movimiento
+ */
 public record MovimientoResponseDto(
         Long id,
         LocalDateTime fecha,

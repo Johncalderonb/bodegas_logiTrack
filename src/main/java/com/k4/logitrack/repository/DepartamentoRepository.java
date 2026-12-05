@@ -6,6 +6,9 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
+/**
+ * Acceso a datos de departamentos.
+ */
 @Repository
 public interface DepartamentoRepository extends JpaRepository<Departamento, Long> {
 

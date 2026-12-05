@@ -12,7 +12,11 @@ import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 
-//Crea el administrador inicial la primera vez que arranca la app.
+/**
+ * Al arrancar, crea el administrador por defecto si no existe ninguno.
+ *
+ * Crea el administrador inicial la primera vez que arranca la app.
+ */
 //Es necesario porque los usuarios que se registran quedan PENDIENTE y alguien debe aprobarlos.
 @Component
 @RequiredArgsConstructor

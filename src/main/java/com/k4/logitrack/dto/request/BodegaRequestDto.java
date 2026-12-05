@@ -3,7 +3,12 @@ package com.k4.logitrack.dto.request;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.*;
 
-//Body para crear o actualizar una bodega; la ciudad y el encargado llegan por id
+/**
+ * Datos para crear o editar una bodega: nombre, ubicación, capacidad, ciudad y encargado
+ * opcional.
+ *
+ * Body para crear o actualizar una bodega; la ciudad y el encargado llegan por id
+ */
 @Schema(description = "Datos para crear o actualizar una bodega")
 public record BodegaRequestDto(
         @Schema(description = "Nombre de la bodega", example = "Bodega Central Bucaramanga")

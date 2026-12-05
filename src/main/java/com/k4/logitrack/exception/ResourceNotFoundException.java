@@ -1,6 +1,11 @@
 package com.k4.logitrack.exception;
 
-//Excepcion para cuando no existe un registro (404)
+/**
+ * Se lanza cuando un id no existe. Responde 404 RESOURCE_NOT_FOUND con el mensaje 'X con id N no
+ * encontrado'.
+ *
+ * Excepcion para cuando no existe un registro (404)
+ */
 public class ResourceNotFoundException extends RuntimeException {
 
     public ResourceNotFoundException(String message) {

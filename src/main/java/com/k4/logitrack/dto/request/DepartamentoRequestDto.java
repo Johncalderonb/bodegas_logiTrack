@@ -4,7 +4,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-//Body para crear o actualizar un departamento
+/**
+ * Datos para crear o editar un departamento.
+ *
+ * Body para crear o actualizar un departamento
+ */
 @Schema(description = "Datos para crear o actualizar un departamento")
 public record DepartamentoRequestDto(
         @Schema(description = "Nombre del departamento", example = "Santander")

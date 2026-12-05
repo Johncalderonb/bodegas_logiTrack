@@ -15,7 +15,13 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
-//@RestControllerAdvice: captura las excepciones de todos los controllers y responde en JSON (400, 401, 404 y 500)
+/**
+ * {@code @RestControllerAdvice} que captura todas las excepciones y las convierte en ErrorResponse con el
+ * código HTTP correcto (404, 400, 401, 403, 500), incluido el detalle de cada campo inválido.
+ *
+ * {@code @RestControllerAdvice}: captura las excepciones de todos los controllers y responde en JSON
+ * (400, 401, 404 y 500)
+ */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 

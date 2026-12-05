@@ -4,7 +4,12 @@ import com.k4.logitrack.dto.response.BodegaProductoResponseDto;
 import com.k4.logitrack.model.BodegaProducto;
 import org.springframework.stereotype.Component;
 
-//Convierte BodegaProducto (inventario) a su DTO. No hay request: el inventario solo cambia con movimientos
+/**
+ * Convierte las filas de inventario (BodegaProducto) en BodegaProductoResponseDto.
+ *
+ * Convierte BodegaProducto (inventario) a su DTO. No hay request: el inventario solo cambia con
+ * movimientos
+ */
 @Component
 public class BodegaProductoMapper {
 

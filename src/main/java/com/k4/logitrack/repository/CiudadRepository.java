@@ -6,6 +6,9 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
+/**
+ * Ciudades por departamento y validación de nombres repetidos.
+ */
 @Repository
 public interface CiudadRepository extends JpaRepository<Ciudad, Long> {
 

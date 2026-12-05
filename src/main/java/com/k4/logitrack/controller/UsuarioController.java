@@ -21,7 +21,11 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
-///api/usuarios: el ADMIN lista usuarios y cambia su estado
+/**
+ * Endpoints /api/usuarios: panel de administración y perfil del usuario autenticado.
+ *
+ * /api/usuarios: el ADMIN lista usuarios y cambia su estado
+ */
 @RestController
 @RequestMapping("/api/usuarios")
 @RequiredArgsConstructor

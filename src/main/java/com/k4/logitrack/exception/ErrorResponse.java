@@ -5,6 +5,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 
 /**
+ * Formato único de error que devuelve toda la API: timestamp, status, message y errorCode.
+ *
  * {
  *     "timestamp": 2026-12-04T20:00:00,
  *     "status": 404,

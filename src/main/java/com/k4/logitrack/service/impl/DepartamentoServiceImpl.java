@@ -16,6 +16,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+/**
+ * CRUD de departamentos. No borra un departamento con ciudades.
+ */
 @Service
 @RequiredArgsConstructor
 public class DepartamentoServiceImpl implements DepartamentoService {
